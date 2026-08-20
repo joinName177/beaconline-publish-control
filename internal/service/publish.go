@@ -27,12 +27,15 @@ func (s *Service) PublishRun(ctx context.Context, runID string, expected int64, 
 		if !display.CanReceive() {
 			continue
 		}
+		if err := ctx.Err(); err != nil {
+			return model.PublicationRun{}, deliveries, err
+		}
 		delivery := model.Delivery{
 			ID: model.NewID("dlv"), RunID: run.ID, DisplayID: display.ID, State: model.DeliveryQueued,
 			Attempt: 0, Revision: 1, CreatedAt: now, UpdatedAt: now,
 		}
 		if err := s.repository.CreateDelivery(ctx, delivery); err != nil {
-			return model.PublicationRun{}, nil, err
+			return model.PublicationRun{}, deliveries, err
 		}
 		deliveries = append(deliveries, delivery)
 	}
