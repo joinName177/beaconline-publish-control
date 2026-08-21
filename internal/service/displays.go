@@ -32,12 +32,14 @@ func (s *Service) Heartbeat(ctx context.Context, id string, expected int64, acto
 		return model.Display{}, err
 	}
 	display.LastSeenAt = s.timestamp()
-	display.State = model.DisplayOnline
+	if display.State != model.DisplayPaused {
+		display.State = model.DisplayOnline
+	}
 	updated, err := s.repository.UpdateDisplay(ctx, display, expected)
 	if err != nil {
 		return model.Display{}, err
 	}
-	s.event(ctx, "display.heartbeat", id, actor, "online")
+	s.event(ctx, "display.heartbeat", id, actor, string(display.State))
 	return updated, nil
 }
 
