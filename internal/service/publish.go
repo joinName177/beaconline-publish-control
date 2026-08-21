@@ -55,7 +55,7 @@ func (s *Service) MarkDeliverySent(ctx context.Context, deliveryID string, expec
 	if err != nil {
 		return model.Delivery{}, err
 	}
-	if delivery.Terminal() {
+	if delivery.State != model.DeliveryQueued {
 		return model.Delivery{}, model.ErrInvalidTransition
 	}
 	delivery.State = model.DeliverySent
