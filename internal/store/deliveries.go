@@ -19,6 +19,11 @@ func (s *JSONStore) CreateDelivery(_ context.Context, delivery model.Delivery) e
 	if _, exists := s.data.Displays[delivery.DisplayID]; !exists {
 		return model.ErrNotFound
 	}
+	for _, existing := range s.data.Deliveries {
+		if existing.RunID == delivery.RunID && existing.DisplayID == delivery.DisplayID {
+			return model.ErrAlreadyExists
+		}
+	}
 	s.data.Deliveries[delivery.ID] = delivery
 	return s.persistLocked()
 }
