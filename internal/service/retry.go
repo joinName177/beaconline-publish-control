@@ -16,6 +16,7 @@ func (s *Service) FailDelivery(ctx context.Context, deliveryID string, expected 
 		return model.Delivery{}, model.ErrInvalidTransition
 	}
 	delivery.State = model.DeliveryFailed
+	delivery.Attempt++
 	delivery.Message = strings.TrimSpace(message)
 	delivery.UpdatedAt = s.timestamp()
 	updated, err := s.repository.UpdateDelivery(ctx, delivery, expected)
